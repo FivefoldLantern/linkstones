@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Cite the relevant preprint listed under references. Use this record for the verification programs."
+title: "LinkStones on rectangular grids: certificates and verification programs"
+type: software
+authors:
+  - name: Anonymous
+keywords:
+  - LinkStones
+  - combinatorial game theory
+  - impartial games
+  - grid graphs
+  - selective sum
+  - winning openings
+references:
+  - type: unpublished
+    title: "Winning openings for LinkStones on four-row rectangles"
+    authors:
+      - name: Anonymous
+    year: 2026
+    notes: "AI-generated preprint, 11 pages. Human review pending."
+  - type: unpublished
+    title: "Winning openings in LinkStones on squares and five-row rectangles"
+    authors:
+      - name: Anonymous
+    year: 2026
+    notes: "AI-generated preprint, 7 pages. Human review pending."

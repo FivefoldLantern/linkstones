@@ -1,0 +1,437 @@
+% Typeset twice with pdfLaTeX. Uses no external graphics or bibliography.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=25mm,right=25mm,top=25mm,bottom=24mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,tikz,fancyhdr}
+\DisableLigatures[-]{encoding=T1,family=lmtt}
+\definecolor{ink}{HTML}{17364B}
+\definecolor{accent}{HTML}{006C66}
+\definecolor{mist}{HTML}{DCEFEA}
+\definecolor{rust}{HTML}{AC4D20}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdfstartview={},pdfstartpage={},pdfdisplaydoctitle,
+ pdftitle={Winning openings in LinkStones on squares and five-row rectangles},
+ pdfsubject={A geometric proof on squares and a local certificate for five rows},
+ pdfkeywords={LinkStones, combinatorial game theory, grid graphs, square boards, winning openings},pdfauthor={},pdfcreator={},pdfproducer={}]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{LinkStones on squares and five-row rectangles}}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\small\color{ink}\thepage}}
+\linespread{1.08}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt plus 0.5pt}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\newtheoremstyle{result}{7pt}{6pt}{\itshape}{}{\bfseries\color{ink}}{.}{0.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\Pp}{\mathcal{P}}
+\newcommand{\Nn}{\mathcal{N}}
+\newcommand{\rc}[2]{(#1,#2)}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\begin{document}
+\thispagestyle{first}
+\noindent{\color{accent}\small\bfseries RESEARCH NOTE \hfill 30 DECEMBER 2026}
+\par\vspace{10pt}
+{\color{ink}\LARGE\bfseries\noindent Winning openings in LinkStones on squares\\[3pt]
+and five-row rectangles\par}
+\vspace{6pt}
+\noindent{\small\color{accent}Anonymous\enspace\textperiodcentered\enspace AI-generated preprint\enspace\textperiodcentered\enspace Human review pending}\par\smallskip
+\noindent\textbf{Abstract.}
+We prove that every square on either main diagonal is a winning opening on a
+square board. In particular the first player wins on the ordinary $8\times8$
+board. A separate exhaustive computation finds 32 winning openings on this
+board. We also give sufficient congruence conditions for rectangles of arbitrary
+height. For height five the remaining two residue classes reduce to the same
+seven-column region. A computer-assisted proof using 38 distinct local inputs
+there shows that the first player wins on $5\times n$ for every positive $n$.
+The outcome for all rectangles with both sides at least three remains open
+in this work.
+
+\sect{Combining moves}
+Oginuma and Shinoda~\cite[Theorem~1 and Section~6]{LS} give the outcomes for
+one, two and three rows and ask about the standard $8\times8$ board.
+We use their ordinary grid rules throughout. In the first turn the player
+places one stone anywhere. On each later turn the player fills any nonempty
+subset of the empty cells orthogonally adjacent to occupied cells at the
+start of that turn. There is no wrapping. The player who fills the board wins.
+
+On a finite simple graph let $A$ be the occupied set, $\Gamma(A)$ the union
+of its open neighborhoods, and $N[A]=A\cup\Gamma(A)$. Write
+$B(A)=N[A]\setminus A$ for the playable vertices and $W(A)=V\setminus N[A]$
+for the unexposed (white) ones. After the opening, positions with $B=\varnothing$
+are terminal. A position is $\Pp$ if the player to move loses and $\Nn$
+otherwise. Each move reduces the number of empty vertices.
+
+\begin{lemma}[Combining moves]\label{combine}
+After an attack the occupied set is $X$. Let $R$ be a legal reply and
+$Y=X\cup R$. If every move at $Y$ meeting $B(Y)\setminus B(X)$ leaves
+an $\Nn$ position, then $X$ is $\Nn$.
+\end{lemma}
+\begin{proof}
+If $Y$ is $\Pp$, play $R$. Otherwise some winning move $T$ at $Y$ avoids
+all newly exposed vertices by hypothesis. Thus $T\subseteq B(X)$ and
+$T\cap R=\varnothing$. The single simultaneous move $R\cup T$ reaches
+the same $\Pp$ position.
+\end{proof}
+
+We call $R$ a virtual reply. It need not be a winning move by itself.
+A virtual reply that exposes no new vertex always suffices. In particular,
+a playable vertex without a white neighbor certifies $\Nn$.
+
+\newpage
+\sect{Paths of virtual replies}
+\begin{lemma}\label{path}
+Let $d_0\in A$ and let $d_1,\ldots,d_L$ be vertices, $L\ge1$.
+For $1\le j\le L$ assume
+\[
+  \operatorname{dist}(d_j,A)>j,\qquad
+  \operatorname{dist}(d_j,d_i)>j-i\quad(1\le i<j).
+\]
+Put $U_j=\Gamma(\{d_j\})\setminus N[A\cup\{d_1,\ldots,d_{j-1}\}]$.
+If $U_j\subseteq\Gamma(\{d_{j+1}\})$ for $j<L$ and $U_L=\varnothing$,
+every legal move at $A$ meeting $\Gamma(\{d_1\})$ loses.
+\end{lemma}
+\begin{proof}
+Consider attacks $S_j$ alternating with single virtual replies $d_j$.
+The first attack hits a neighbor of $d_1$. For $j>1$ we need only consider
+attacks meeting the vertices newly exposed by $d_{j-1}$. They may also play
+arbitrarily many other legal vertices.
+
+Before $S_j$, the occupied set is contained in the union of the balls of
+radius $j-1$ about $A$ and the balls of radius $j-1-i$ about earlier $d_i$.
+Indeed an attack advances at most one edge, and each virtual reply adds only
+its specified vertex. Thus $d_j$ is still unexposed just before $S_j$.
+It becomes playable immediately afterwards, since $S_j$ meets its neighborhood.
+Its newly exposed vertices are a subset of $U_j$. Apply Lemma~\ref{combine}
+backwards from $L$, or earlier if no new vertices occur.
+\end{proof}
+
+\begin{theorem}\label{square}
+On an $m\times m$ board, $m\ge1$, every cell of either main diagonal is a
+winning opening.
+\end{theorem}
+\begin{proof}
+Open at $(r,r)$, numbering rows and columns from 1. A move meeting the
+upper or left neighbor loses by following the diagonal towards $(1,1)$.
+A move meeting the lower or right neighbor loses by following it towards
+$(m,m)$. Ignore empty paths. Distances along either path equal twice the
+index difference. At each step the two backward neighbors were already
+exposed by the preceding marker. The forward neighbors touch the next
+marker, and there are none at the corner. This proves the claim by
+Lemma~\ref{path} and reflection. A single cell is immediate.
+\end{proof}
+
+\topic{Tree products}
+The same argument works at $(v,v)$ in the Cartesian square of any finite
+tree rooted at $v$. Each coordinate moves along one edge at a time.
+At $(u,u)$ both neighbors pointing to the parent were exposed by the previous
+diagonal marker. If an attack uses a neighbor indexed by a child $w$, take
+$(w,w)$ next. This choice may depend on the attack. Along every branch
+distances are twice the index differences, and leaves expose nothing.
+Backward induction on the remaining height proves the assertion.
+
+\newpage
+\sect{Reflected diagonals on rectangles}
+Let $3\le m\le n$ and $q=m+1$. Rows increase downwards. Keep a fixed
+horizontal direction and move diagonally. Whenever the next row would lie
+outside the board, move two columns horizontally along the boundary and
+reverse the vertical direction. Finish at a corner reached diagonally.
+Starting in row $r$, let $b=r-1$ if heading north and $b=m-r$ if heading
+south. A positive horizontal distance $b+kq$ to the target side, $k\ge0$,
+suffices, since each additional traverse costs $2+(m-1)$ columns.
+
+\begin{center}
+\begin{tikzpicture}[x=.72cm,y=-.56cm]
+\foreach \i in {0,...,11}\draw[ink!38] (\i,0)--(\i,5);
+\foreach \i in {0,...,5}\draw[ink!38] (0,\i)--(11,\i);
+\draw[accent,very thick] (.5,.5)--(4.5,4.5)--(6.5,4.5)--(10.5,.5);
+\foreach \x/\y in {0/0,1/1,2/2,3/3,4/4,6/4,7/3,8/2,9/1,10/0}
+  \fill[accent] (\x+.5,\y+.5) circle (2.7pt);
+\draw[rust,very thick] (5.5,4.5) circle (3.3pt);
+\end{tikzpicture}
+
+{\small A path on $5\times11$. The open circle is skipped at the lower edge.}
+\end{center}
+
+Any $s$ consecutive steps have distance $2s$ if all are diagonal.
+Otherwise their horizontal displacement alone exceeds $s$. At a wall just
+one new neighbor is possible, and the horizontal step covers it. After that
+step the backward neighbor is already exposed. A diagonal step covers
+the other two. These observations verify Lemma~\ref{path}.
+
+\begin{theorem}\label{rect}
+In each row of the table the indicated opening wins. Congruences are
+modulo $q$. In A, $1\le r\le m$ and $0\le j<t$. In C--E, $m=2h-1$.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}clll@{}}\toprule
+ & Width & Opening & Directions or continuation\\\midrule
+ A & $n=tq-1$ & $(r,jq+r)$ & NW and SE\\
+ B & $n\equiv m-2$ & $(1,m)$ & SW and SE\\
+ C & $n\equiv h$ & $(h,1)$ & NE and SE\\
+ D & $n\equiv h-1$ & $(h-1,1)$ & NE, then a vertical reply if needed\\
+ E & $n\equiv 1$ & $(h,h)$ & NW and SW, then a horizontal reply\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+In A the two distances are $jq+r-1$ and $(t-j-1)q+m-r$.
+In B both distances are congruent to $m-1$ and at least that large.
+In C the right distance is congruent to $h-1$. Thus all neighbors are
+covered in each case. For D the only uncovered move is $(h,1)$ alone.
+Reply virtually at $(h+1,1)$ and take SE, since $n-1\equiv h-2$.
+For E the only remaining move is $(h,h+1)$ alone. Reply virtually at
+$(h,h+2)$ and take NE and SE, since $n-h-2\equiv h-1$. In D the
+two older stones are behind the initial vertical motion, and in E they
+are behind the horizontal motion. After the first skip, horizontal
+displacement suffices in both cases. Thus the reset uses all three stones.
+\end{proof}
+
+\newpage
+\sect{A terminal region of seven columns}
+For the rest of the proof of the five-row result, write $rc$ for $(r,c)$
+when both indices are single digits. Use local coordinates in the last seven
+columns. The following lemma replaces the empty final set in
+Lemma~\ref{path}. Its proof uses a finite check described in Section~5.
+
+\begin{lemma}\label{tail}
+Suppose that the newest virtual stone is $51$, all other stones are in
+columns at most zero, and the only possible new neighbors are $41$ and $52$.
+Every attack meeting the new frontier loses.
+\end{lemma}
+\begin{proof}
+An attack containing $52$ loses along the path
+$51,53,44,35,26,17$. Earlier stones lie strictly to the left, so
+Lemma~\ref{path} applies. Otherwise the attack contains $41$.
+Play $42$ virtually. The new neighbors are among $32,43$.
+For an attack $S$ meeting these new neighbors we distinguish three cases.
+
+\smallskip
+\noindent\textbf{1.} If $S$ contains $12$, use the cut at $22$ in the left
+diagram. The shared vertex is playable or occupied. In the latter case the
+two sides separate. In particular, $31$ is occupied or playable because $41$
+is occupied.
+
+\smallskip
+\noindent\textbf{2.} If $32$ is absent, $43$ must be present. If $52$ is
+also absent, it is playable without a white neighbor, since $51,42$ are
+occupied and $53$ is exposed. This certifies $\Nn$.
+
+\smallskip
+\noindent\textbf{3.} In all remaining cases play every still empty cell of
+$\{33,43,52\}$ as one virtual move. Cell $33$ is now playable from $32$
+or $43$. The new neighbors lie in $\{23,34,44,53\}$. If $32$ was absent,
+only $23,34$ can be new. For every subsequent attack meeting these new
+neighbors use the shared vertex $13$. When $32$ and $23$ both remain
+empty this attack must contain $34$. Then $24$ and $23$ are playable or
+occupied. Assign $23$ and its edge to $13$ to the left side. In every
+other case leave $23$ on the right.
+\begin{center}
+\begin{tikzpicture}[x=.52cm,y=-.46cm]
+\foreach \x/\name in {0/Early,10/Direct,20/Shifted}{
+\begin{scope}[xshift=\x*0.52cm]
+\fill[mist] (2,0) rectangle (7,5);
+\ifnum\x=0 \fill[mist] (1,1) rectangle (2,3);\fill[mist] (1,4) rectangle (2,5);\fi
+\ifnum\x=20 \fill[white] (2,1) rectangle (3,2);\fi
+\foreach \i in {0,...,7}\draw[ink!38] (\i,0)--(\i,5);
+\foreach \i in {0,...,5}\draw[ink!38] (0,\i)--(7,\i);
+\ifnum\x=0 \fill[rust] (1.5,1.5) circle (3pt);
+\else \fill[rust] (2.5,.5) circle (3pt);\fi
+\node[ink,font=\small] at (3.5,5.7) {\name};
+\end{scope}}
+\end{tikzpicture}
+
+{\small Shading identifies the right side before omitting occupied cells.
+The dot marks the cut.}
+\end{center}
+The checker verifies separation after deleting edges between playable
+vertices. It allows all extra choices in column 1 to cover every possible
+exposure from the left. Such exposures cannot change colors in columns
+2 through 7. The right side forces $\Nn$ for every compatible left side
+in all the indicated cuts. Lemma~\ref{combine} now applies in reverse order.
+\end{proof}
+
+\newpage
+\sect{Verifying the cuts}
+We give the recurrence used in \texttt{five/check.py}. After deleting occupied
+vertices, a move $\varnothing\ne S\subseteq B$ exposes $D=W\cap\Gamma(S)$
+and gives $(W\setminus D,(B\setminus S)\cup D)$. Edges between playable
+vertices cannot affect this rule. Independent components together form a
+$\Pp$ position exactly when each is $\Pp$~\cite[Theorem~4]{LS}. Indeed,
+one can move to $\Pp$ in all $\Nn$ components at once, whereas any move
+from all $\Pp$ components changes at least one to $\Nn$.
+
+\topic{Records at a common vertex}
+Let the pieces share just $x$, with no edge between their private vertices.
+At a playable $x$ the record of a side is $(a,C)$. The bit $a$ tests
+whether some move using $x$ leaves that side $\Pp$ after deletion of $x$.
+The set $C$ contains records after nonempty local moves retaining $x$.
+Using $x$ wins jointly exactly when both bits are true. Without using $x$,
+either side or both may move.
+
+At a white $x$ use $(G,H,C)$. The set $G$ contains all playable records
+obtained when the other side exposes $x$, including a local pass. The set
+$H$ uses local moves exposing $x$. The set $C$ uses nonempty moves keeping
+$x$ white. Activation pairs $H$ on one side with $G$ on the other, in either
+order. These rules show inductively that equal records are interchangeable.
+A side proved to force $\Nn$ against every other side is omitted from
+option sets. We use the following two tests.
+
+\topic{Containment}
+If a nonempty local move retaining the status of $x$ yields a record
+componentwise contained in the current one, the original side forces $\Nn$.
+Use $0\le1$ for bits. Make this move virtually. If the result is $\Pp$,
+it wins. Otherwise a winning move changing $x$ or using a local vertex can
+be reproduced by containment. A move confined to the other side retaining
+$x$ can be combined with the virtual move. All recursions decrease the
+remaining size or change $x$ from white to playable.
+
+\topic{Deletion}
+A playable record $Z=(0,\varnothing)$ acts as deletion of that side
+including $x$. No move using $x$ or a private vertex can win. Induct on
+the size of the opposite side for the remaining moves. Hence $Z\in H$
+forces $\Nn$ at a white interface. Expose $x$ locally to obtain $Z$.
+If the opposite side with $x$ deleted is $\Nn$, combine a winning move
+there with this activation. All vertices of that move were playable before
+activation. The new side still has record $Z$.
+
+\topic{Finite check}
+The checker enumerates attacks as in Lemma~\ref{tail}, allowing any
+empty cell of column 1 as an extra choice. There are 64 early cuts,
+36 isolated cases, 12,480 direct cuts and 1,408 shifted cuts. They yield
+38 distinct right inputs, including the status of the cut. The program
+also checks $5\times6$ by direct recursion. No periodicity of computed
+outcomes is assumed.
+
+\newpage
+\sect{The five-row theorem}
+\begin{theorem}\label{five}
+The first player wins on $5\times n$ for every positive $n$.
+For $n\ge5$ the following openings suffice.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+$n\bmod 6$ &0&1&2&3&4&5\\\midrule
+Opening &$(1,2)$&$(3,3)$&$(2,1)$&$(3,1)$&$(2,1)$&$(1,1)$\\
+Reason & below & E & D & C & below & A\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+Widths 1 through 4 follow by direct recursion. Theorem~\ref{rect} handles
+four residues. Put $c_*=n-6$. We aim to arrive in column $c_*$ at a top
+or bottom marker with all other stones strictly to the left. After a
+horizontal skip the marker is uniquely rightmost, since an attack can
+advance only one column. Four diagonal steps and a skip repeat this
+property six columns farther on. The backward neighbor has already been
+exposed. We can therefore stop at $c_*$ using Lemma~\ref{tail}, reflecting
+rows if necessary.
+
+\topic{Width $6k$}
+Width 6 was checked separately. For $k\ge2$ open at $12$. Any attack
+meeting $13$ or $22$ loses along $23,34,45,56,\ldots$ to a corner.
+Against $11$ alone reply virtually at $21$. Only $31$ is new. If it is
+chosen together with $13$ or $22$, the same path applies since $21$ is
+behind it. Against $31$ alone reply virtually at $32$. Only $33,42$ are
+new. Continue through $43,54,56$ and then by six-column blocks to $c_*$.
+From the full set just after $32$ the first two minimum distances are
+2 and 4. After the skip, horizontal displacement suffices.
+
+\topic{Width $6k+4$, $k\ge1$}
+Open at $21$. An attack meeting $31$ or $22$ loses along
+$32,43,54,56,\ldots$ to a corner. Against $11$ alone use $12$ virtually.
+Only $13$ is new. If taken alone, reply at $14$ and continue through
+$25,36,47,58,(5,10)$ and by blocks, stopping at $c_*$, immediately if
+$n=10$. The earlier stones lie strictly behind $14$. If $31$ is taken
+with $13$ but $22$ is omitted, $22$ is playable without a white neighbor.
+
+If $22$ is taken with $13$, whether or not $31$ is taken, reply at $32$.
+The new cells $33,42$ meet the first of the next seven markers
+\[
+  43,\ 54,\ 56,\ 47,\ 38,\ 29,\ (1,10).
+\]
+Their minimum distances from the set just after $32$ are $2,4,6,6,6,7,7$.
+Only the last permits equality with its index. Later horizontal distances
+alone are strict. Equality requires advancing from $13$ along row 1 every
+turn, in particular taking $15$ on the second attack after $32$. If this
+happens, switch at that attack to $16$, which could not be taken since
+all previous columns were at most 4. Now use $27,38,49,(5,10)$ and
+reflect to a corner. All other stones were strictly behind $16$. If $15$
+is absent, equality is impossible. Backward combination finishes the proof.
+\end{proof}
+
+\newpage
+\sect{The standard board and the remaining question}
+\begin{minipage}[c]{.38\linewidth}
+\centering
+\begin{tikzpicture}[x=.63cm,y=-.63cm]
+\foreach \y/\row in {1/{1,8},2/{2,3,4,5,6,7},3/{2,3,6,7},4/{2,4,5,7},
+ 5/{2,4,5,7},6/{2,3,6,7},7/{2,3,4,5,6,7},8/{1,8}}{
+ \foreach \x in \row{
+ \fill[mist] (\x-1,\y-1) rectangle (\x,\y);
+ \fill[accent] (\x-.5,\y-.5) circle (2.6pt);
+ }}
+\foreach \i in {0,...,8}\draw[ink!48] (\i,0)--(\i,8) (0,\i)--(8,\i);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.58\linewidth}
+Every dot marks a winning opening on $8\times8$. The diagonals give
+16 of these 32 cells by Theorem~\ref{square}. A separate exhaustive
+computation with the eight symmetries establishes the rest.
+
+After a corner opening at $(1,1)$, if the opponent takes just one
+neighbor, the unique winning reply is $(2,2)$ alone. If both are taken,
+the unique winning reply is
+\[
+  \{(1,3),(2,2),(3,1)\}.
+\]
+Here the virtual diagonal reply alone would lose.
+\end{minipage}
+
+\topic{Computational method}
+The full-board program uses two further reductions. If a white vertex is
+isolated among whites, choosing any of its playable neighbors leaves a
+playable vertex with no white neighbor. Omit those choices and the isolated
+white vertex, since all remaining moves preserve that obstruction.
+Also write $E(b)=W\cap\Gamma(\{b\})$. Once empty effects have been tested,
+duplicate singleton effects and any larger effect expressible as a union of
+available singletons can be deleted. Indeed the possible unions $D$ do not
+change. Any move to $\Pp$ exposing $D$ must consume every $b$ with
+$E(b)\subseteq D$, or an empty effect remains. Consuming all such $b$
+preserves $D$. Surviving effects become $E(b)\setminus D$, so the same
+redundancies persist and induction on $|W|$ applies. Newly exposed vertices
+are the same in both versions. A second corner run omits both reductions
+and confirms all three replies.
+
+\topic{Reproduction}
+From the repository root the following commands check the terminal region,
+the geometric certificates and a separate small-graph recurrence. Compile
+\texttt{general/atlas.cpp} as C++17 and run it with no arguments for the
+diagram, or with \texttt{--literal-corner} for the second corner check.
+\begin{verbatim}
+python -I -B five/check.py
+python -I -B general/routes.py --test
+python -I -B general/dual.py --test
+\end{verbatim}
+\noindent The remaining question is whether every ordinary rectangle with
+both sides at least three admits a winning opening. Failure of a particular
+path or a particular first cell does not decide that question.
+
+\smallskip\noindent{\small\emph{Status.} AI-generated research draft produced with
+OpenAI Codex. No human peer review or formal proof-assistant check is claimed.}
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{LS} H. Oginuma and M. Shinoda.
+\href{https://arxiv.org/abs/2612.31793}{A new combinatorial game, LinkStones: Definition and properties}.
+arXiv:2612.31793v1, 19 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

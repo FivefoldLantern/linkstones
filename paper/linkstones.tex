@@ -1,0 +1,765 @@
+% English research manuscript. All diagrams, tables and references are inline.
+% From the repository root, run pdflatex -no-shell-escape paper/linkstones.tex
+% twice (or until references stabilize). No bibliography processor is needed.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=26mm,right=26mm,top=26mm,bottom=24mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,tikz,fancyhdr}
+\DisableLigatures[-]{encoding=T1,family=lmtt}
+\linespread{1.12}
+\definecolor{ink}{HTML}{17364B}
+\definecolor{accent}{HTML}{006C66}
+\definecolor{pale}{HTML}{DCEFEA}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdfstartview={},pdfstartpage={},pdfdisplaydoctitle,
+ pdftitle={Winning openings for LinkStones on four-row rectangles},
+ pdfsubject={Combinatorial game theory. A computer-assisted proof.},
+ pdfauthor={},pdfcreator={},pdfproducer={},pdfkeywords={LinkStones, impartial games, selective sum, grid graph}]{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{LinkStones on four-row rectangles}}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\small\color{ink}\thepage}}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2.5pt plus 0.5pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheoremstyle{result}{8pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{0.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\Pos}{\mathcal{P}}
+\newcommand{\Neg}{\mathcal{N}}
+\newcommand{\out}{\operatorname{P}}
+\newcommand{\join}{\mathbin{\vee_x}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Zero}{\mathbf{0}}
+\newcommand{\One}{\mathbf{1}}
+\newcommand{\F}{\mathtt{WWWW}}
+\newcommand{\cross}[2]{\mathcal{T}(#1,#2)}
+\newcommand{\test}{\mathsf{L}}
+\newcommand{\Sg}{\operatorname{sig}}
+\newcommand{\neigh}{\Gamma}
+\newcommand{\verts}{\nu}
+\newcommand{\repo}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\figtext}[1]{\par\noindent\begin{minipage}{\linewidth}\small #1\end{minipage}\par}
+\begin{document}
+\thispagestyle{first}
+\noindent{\small\sffamily\color{accent} RESEARCH MANUSCRIPT\hfill 30 DECEMBER 2026}\par
+\noindent{\color{accent}\rule{\linewidth}{0.6pt}}\par
+\vspace{4mm}
+{\noindent\color{ink}\fontsize{24}{27}\selectfont\bfseries
+Winning openings for LinkStones\\on four-row rectangles\par}
+\vspace{4mm}
+\noindent{\small\color{accent}Anonymous\enspace\textperiodcentered\enspace AI-generated preprint\enspace\textperiodcentered\enspace Human review pending}\par\smallskip
+\noindent\textbf{Abstract.}
+After the opening in LinkStones, a move can fill any nonempty subset of
+the squares available at the start of the turn. Earlier work determined
+the winner on rectangular boards with up to three rows. We determine
+the winner on the ordinary \(4\times n\)
+grid for every positive integer \(n\). The second player wins exactly at
+\(n=1,2\). For all larger lengths a winning first square can be chosen in the
+first four columns by a rule of period five. Both bounds are sharp when the
+rule must apply from \(n=3\). The proof uses a replacement theorem for graph
+fragments with one shared vertex. A finite certificate gives a legal reply to
+each of \(1{,}944\) moves in 56 families of positions. A locality argument
+and induction on the number of remaining squares extend these checks to all
+lengths.
+
+\section{The result}
+Play starts on an empty grid. The first player places one stone anywhere.
+Thereafter each player fills one or more empty squares, each sharing a side
+with a stone present \emph{before} that turn. The player who fills the board
+wins. There is no wraparound. Rows and columns are numbered from the top
+and the left, starting at one.
+
+\begin{theorem}[Four rows]\label{main}
+On \(4\times n\) the second player wins for \(n=1,2\). For every \(n\geq3\)
+the first player wins by opening at the square \(f(n)\) given below and
+playing optimally thereafter.
+\end{theorem}
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\(n\bmod 5\)&0&1&2&3&4\\
+\midrule
+First square \(f(n)\)&\((1,2)\)&\((1,3)\)&\((2,4)\)&\((1,2)\)&\((1,1)\)\\
+Smallest applicable \(n\)&5&6&7&3&4\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\begin{corollary}[Sharp bounds]\label{sharp}
+Four is the least \(k\) such that every \(4\times n\), \(n\geq3\), has a
+winning opening in its first \(k\) columns. Five is the least positive
+\(p\) for which one can choose a winning square \(g(n)\) with
+\(g(n+p)=g(n)\) for \emph{all} \(n\geq3\).
+\end{corollary}
+The period concerns a choice of one square in fixed coordinates. The
+winner is constant from \(n=3\) onward. Section~\ref{sharpsec} proves
+the lower bounds from three small boards. Theorem~\ref{main} is a weak
+solution in the sense of Oginuma and Shinoda~\cite{LS}. It determines
+the initial outcome and gives an opening for each winning length.
+
+\newpage
+\section{Prior work and the four-row question}\label{related}
+Oginuma and Shinoda~\cite[Theorem~1]{LS} give the outcomes on strips
+of heights one, two and three. Their concluding remarks identify the
+difficulty of passing to four or more rows and single out the \(8\times8\)
+board. The three-row proof already uses a small collection of losing
+positions closed under replies~\cite[Lemmas~6 and~7]{LS}. The challenge
+here is to close such a collection when the part of the board behind the
+advancing play can grow.
+
+The early results appear in Shinoda's 2024 seminar slides~\cite[slide~4]{talk}.
+The English preprint credits Oginuma's thesis~\cite{thesis} and describes
+itself as a revision of the Japanese workshop paper~\cite{GPW}. We use
+the rules and theorem numbering in the English version. The two versions
+belong to the same line of work.
+
+\begin{corollary}[Rectangles of smaller side at most four]\label{strips}
+Let \(1\leq a\leq b\) with \(a\leq4\). The second player wins on \(a\times b\)
+if and only if either \(a=1\) and \(b\) is even, or \(a=2\) and
+\(b\equiv1\pmod3\).
+\end{corollary}
+\begin{proof}
+For \(a\leq3\) apply \cite[Theorem~1]{LS}. For \(a=4\), we have \(b\geq4\)
+and Theorem~\ref{main} applies. Rotation preserves the rules.
+\end{proof}
+
+\topic{An example of the reply argument}
+Consider \(4\times9\). The opening at \((1,1)\) exposes two squares.
+Whatever nonempty subset of them the second player takes, the first
+player can finish the upper left \(2\times2\) block. The diagonal square
+\((2,2)\) now touches a stone placed on the preceding turn. Any other
+square still needed was already available.
+
+\begin{center}
+\begin{tikzpicture}[x=0.51cm,y=-0.51cm]
+\newcommand{\stoneat}[2]{\fill[ink] (#1-.5,#2-.5) circle[radius=0.148cm];}
+\newcommand{\readyat}[2]{\fill[pale] (#1-1,#2-1) rectangle (#1,#2);
+ \node[font=\small\sffamily\bfseries,text=accent] at (#1-.5,#2-.5) {B};}
+\newcommand{\gridnine}{\draw[ink!70,line width=.35pt] (0,0) grid[xstep=0.51cm,ystep=0.51cm] (9,4);}
+\readyat{1}{2}\readyat{2}{1}\gridnine\stoneat{1}{1}
+\node[font=\small] at (4.5,4.72) {After the opening};
+\draw[->,thick,accent] (9.45,2)--(14.55,2);
+\node[font=\scriptsize,align=center,text=ink] at (12,1.12) {Three choices,\\one response rule};
+\begin{scope}[shift={(15,0)}]
+\readyat{1}{3}\readyat{2}{3}\readyat{3}{1}\readyat{3}{2}\gridnine
+\stoneat{1}{1}\stoneat{1}{2}\stoneat{2}{1}\stoneat{2}{2}
+\node[font=\small] at (4.5,4.72) {After two more turns};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\figtext{\textbf{Figure 1.} Dots are stones. A square marked B is currently
+playable. The position on the right is the reflection of family 22 with six
+untouched columns. The certificate proves that the player about to move
+there loses.}
+
+\topic{Related methods}
+Selective play on disjoint components also occurs in compound
+Node--Kayles~\cite{GS}. Equivalence of subdivided stars in game
+\(0.33\)~\cite{stars} offers a precedent for comparing fragments against
+all attachments in a chosen class. Here we identify one vertex and
+preserve the normal outcome. In connected subtraction games with finite
+subtraction sets, extending a pendant path gives ultimately periodic
+Grundy values~\cite[Theorem~1]{DMP}. Our period concerns the choice
+of a first square.
+
+\topic{Proof outline}
+Sections~\ref{moves}--\ref{glue} justify the reductions. They allow a
+position such as the one on the right to be recognized in a finite table,
+even after a long sequence of moves. Section~\ref{induction} explains why
+the table suffices. The finite enumeration is specified in
+Section~\ref{algorithm}, with its input printed in Appendix~\ref{tables}.
+
+\newpage
+\section{Moves and reductions}\label{moves}
+Delete the occupied squares. The remaining graph has a set \(B\) of
+playable vertices and a set \(W\) of unexposed vertices, called black and
+white respectively. These colors record availability. On any finite
+simple graph a move selects \(\varnothing\ne S\subseteq B\). With
+\(\neigh(S)\) the union of the open neighborhoods of \(S\), the update is
+\begin{equation}\label{play}
+ D=W\cap\neigh(S),\qquad W'=W\setminus D,\qquad B'=(B\setminus S)\cup D .
+\end{equation}
+Remove \(S\) and retain all other adjacencies. Edges joining two black
+vertices can always be ignored, since a black vertex never becomes white.
+Every move decreases \(\verts=|B|+|W|\). A position is terminal when
+\(B=\varnothing\), even if an auxiliary graph still has white vertices.
+The connected starting grid guarantees that play there ends only on a
+full board.
+
+A position is \(\Pos\) if the player about to move loses with optimal
+play, and \(\Neg\) otherwise. Write \(\out(X)=1\) for the former. Thus
+\begin{equation}\label{minimax}
+ \out(X)=1 \quad\Longleftrightarrow\quad
+ \out(X[S])=0\quad\text{for every nonempty } S\subseteq B(X).
+\end{equation}
+Here \(X[S]\) denotes the result of~\eqref{play}. The empty conjunction
+is true.
+
+\begin{lemma}[Selective sum, cf.\ {\cite[Theorem~4]{LS}, \cite{GS}}]\label{sum}
+A disjoint union is \(\Pos\) exactly when all its components are \(\Pos\).
+In particular a black vertex with no white neighbor makes the position \(\Neg\).
+\end{lemma}
+\begin{proof}
+Induct on \(\verts\). If all components are \(\Pos\), every move turns
+at least one component into an \(\Neg\) position. If some are \(\Neg\),
+move to \(\Pos\) in all of those simultaneously and leave the others
+alone. The induction hypothesis applies to both resulting unions. An
+isolated black vertex is a one-move game.
+\end{proof}
+
+\begin{lemma}[Isolated white vertices]\label{fixed}
+Let \(F\) consist of the vertices isolated in the graph induced by \(W\).
+Deleting \(F\) and \(B\cap\neigh(F)\) together preserves the outcome.
+\end{lemma}
+\begin{proof}
+Taking a black neighbor of \(F\) produces a newly black vertex with no
+white neighbor. By Lemma~\ref{sum} such a move cannot win. All other
+moves correspond exactly before and after the deletion. They leave \(F\)
+isolated among the white vertices, with its black neighbors unchanged.
+Induction on \(\verts\) applies to the same fixed subset \(F\), even if
+other white vertices become isolated. This proves the assertion for
+any subset of isolated white vertices.
+\end{proof}
+
+\topic{Supports}
+The support of \(b\in B\) is \(E_b=W\cap\neigh(\{b\})\). The choice
+of \(S\) in~\eqref{play} exposes the union of its supports.
+Consider three black vertices with supports \(\{u\},\{v\},\{u,v\}\).
+Taking just the third one leaves the first two isolated. A winning move
+that exposes both \(u\) and \(v\) must take all three. This observation
+lets us remove the third vertex before analyzing the position.
+
+\newpage
+\begin{lemma}[Redundant supports]\label{supports}
+Suppose all black supports are nonempty. Keep one black vertex for each
+distinct singleton support. Discard all other black vertices whose support
+is a union of these singletons. The outcome is unchanged.
+\end{lemma}
+\begin{proof}
+More generally, compare two positions with the same white graph when
+one is obtained by deleting black vertices whose supports are unions
+of retained supports. The attainable nonempty unions \(D\) coincide.
+For any prescribed \(D\), a move to \(\Pos\) must take \emph{all}
+black vertices with \(E_b\subseteq D\), since each omitted one would
+have empty support afterwards. Taking them all still exposes exactly
+\(D\). This gives one candidate per union.
+
+After those two corresponding moves the new white graph is the same,
+and each vertex of \(D\) has the same new support in both games. Old
+surviving supports are \(E_b\setminus D\). Every extra surviving
+support is still a union of retained surviving supports, by distributing
+set difference over union and dropping empty terms. An empty new support
+makes both outcomes \(\Neg\). Otherwise induction on \(|W|\) applies
+because \(D\ne\varnothing\). The case \(|W|=0\) is immediate. Now
+use~\eqref{minimax}.
+\end{proof}
+
+\section{A record at one shared vertex}\label{records}
+Let \(L\join R\) denote the union of two colored graphs whose only
+common vertex is \(x\), of the same color on both sides. Each other
+vertex is \emph{private} to its side. There are no edges between private
+vertices on opposite sides, after ignoring black--black edges. A local
+choice is a subset of the private black vertices. The empty choice
+means that this side does nothing. A global move must still be nonempty.
+
+We compute a record \(\Sg(L)\) at \(x\). A special symbol \(\bot\) will
+certify a win for the mover against every opposite side. Omit \(\bot\)
+from every set of records below. A side with a private black vertex
+of empty support receives \(\bot\) immediately. The other records are
+constructed provisionally, then tested as in Section~\ref{glue}.
+
+\topic{Black \(x\)}
+The record is \((a,C)\). The bit \(a\) is one if taking \(x\) together
+with some local choice, possibly empty, leaves a \(\Pos\) position on
+this side after removing \(x\). Use~\eqref{minimax} to evaluate this
+ordinary position. The set \(C\) collects the records obtained by all
+nonempty local choices that leave \(x\) in place.
+
+\topic{White \(x\)}
+The record is \((G,H,C)\). For every local choice, including the empty
+one, apply its changes and then set \(x\) to black. Put the resulting
+black record in \(G\). Put it also in \(H\) if this choice itself
+exposes \(x\). For each nonempty choice that leaves \(x\) white, put
+the record with \(x\) still white in \(C\). The forced change for \(G\)
+models exposure from the other side. No choice can use a newly exposed
+\(x\) on the same turn.
+
+\begin{center}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Local choice at white \(x\)& Add to \(G\)&Add to \(H\)&Add to \(C\)\\
+\midrule
+Empty&Black record&---&---\\
+Nonempty, misses \(x\)&Black record&---&White record\\
+Exposes \(x\)&Black record&Black record&---\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\newpage
+\section{Why the records preserve outcomes}\label{glue}
+First define a Boolean function \(\test(s,t)\) on two records of the same
+color, independently of games. Its intended meaning is that their join
+is losing. Set it to false if either argument is \(\bot\). For ordinary
+records let \(C_s,C_t\) be their last fields and define
+\[
+ \cross{s}{t}=(C_s\times\{t\})\cup(\{s\}\times C_t)\cup(C_s\times C_t).
+\]
+Set \(\test(s,t)\) to true precisely when both tests below fail.
+\begin{enumerate}
+\setlength\itemsep{2pt}
+\item Some \((u,v)\in\cross{s}{t}\) has \(\test(u,v)\) true.
+\item For black records, \(a_s=a_t=1\). For white records, some
+\((u,v)\in(H_s\times G_t)\cup(G_s\times H_t)\) has \(\test(u,v)\) true.
+\end{enumerate}
+For black records this recursion decreases the sum of the depths of
+the two \(C\)-trees. The depth of an empty field is zero and otherwise
+one plus the greatest child depth. Define the white test afterwards
+using the same measure. The records themselves are built with black
+first, then white, in increasing order of the number of private vertices
+within each color. Only the forced color change can keep that number fixed.
+
+\begin{lemma}[Pruning]\label{prune}
+Let \(s\) be a provisional record and let \(y\in C_s\) be contained
+field by field in \(s\), with \(0\leq1\) for bits and inclusion for sets.
+Then \(\test(s,t)\) is false for every \(t\). We may replace \(s\) by \(\bot\).
+\end{lemma}
+\begin{proof}
+Take \(t\ne\bot\). If \(\test(y,t)\) holds, the pair \((y,t)\) passes
+the first test for \(s,t\). Otherwise a test succeeds for \(y,t\).
+The second test, or any first test using a child of \(y\), remains
+successful by field inclusion. The remaining witness is \((y,v)\) with
+\(v\in C_t\). This lies in \(C_s\times C_t\), so it too works for \(s,t\).
+The case \(t=\bot\) holds by definition.
+\end{proof}
+
+\begin{theorem}[Gluing]\label{record}
+The position \(L\join R\) is \(\Pos\) if and only if
+\(\test(\Sg(L),\Sg(R))\) holds. Thus equal records may be substituted in
+every finite context satisfying the stated contact condition.
+\end{theorem}
+\begin{proof}
+Treat black first, then white, each by induction on the total number of
+private vertices. Lemma~\ref{sum} justifies an immediate \(\bot\).
+Use provisional records for the current sides. A move preserving \(x\)
+and its color changes one or both sides as in the first test, removing
+a private vertex. By induction a child marked \(\bot\) cannot yield
+\(\Pos\). For an idle side the induction hypothesis uses its final record.
+Lemma~\ref{prune} lets us use its provisional record instead, since the
+test agrees against every partner.
+
+Taking black \(x\) leaves two disjoint positions. By Lemma~\ref{sum}
+a win this way is possible exactly when both bits are one. Exposing
+white \(x\) requires a hit on at least one side, with any choice allowed
+on the other. The resulting black pairs are covered by the second test
+and the proved black case. This accounts for every legal move, including
+the terminal case by vacuity. Apply Lemma~\ref{prune} to either provisional
+record in turn. This proves the claim.
+\end{proof}
+
+\newpage
+\topic{Two special black records}
+Write \(\Zero=(0,\varnothing)\) and \(\One=(1,\varnothing)\). The latter
+is the record of \(x\) alone. A side with record \(\Zero\) can be deleted
+\emph{including} \(x\), keeping the colors of the opposite private vertices.
+
+\begin{proof}
+A move using \(x\) cannot win because the bit is zero. A move involving
+a private vertex of the \(\Zero\) side while saving \(x\) has a child
+marked \(\bot\), since its \(C\) field is empty. This remains true when
+the opposite side moves simultaneously. The remaining candidates are
+nonempty choices on the opposite side alone. These are in bijection
+with moves after deletion of \(x\) and induce the same private changes.
+Induct on the number of opposite private vertices, starting with none.
+\end{proof}
+
+For black records we use Lemma~\ref{prune} only for \(y=\Zero\) or for
+\(y=\One\) when \(a_s=1\). For white records we test every \(y\in C_s\).
+These are sufficient tests. The argument requires neither a finite bound
+on all possible records nor a converse to Theorem~\ref{record}.
+
+\section{A certificate for arbitrarily long strips}\label{induction}
+Encode a column from top to bottom by \(\mathtt{B},\mathtt{W},\mathtt{-}\),
+where the last symbol denotes an absent vertex. Read columns from left
+to right, separated by slashes. Write \(\F\) for a full white column.
+Each row \(i\) of Appendix~\ref{tables} specifies a prefix \(u_i\) and an
+integer \(1\leq r_i\leq5\). It represents all positions
+\begin{equation}\label{family}
+ X_i(h)=u_i\,\F^{h},\qquad h=r_i+5t,\quad t=0,1,\ldots .
+\end{equation}
+We allow top-to-bottom reflection. Family 22 has prefix
+\code{WB--/WB--/WWBB} and \(h=1,6,11,\ldots\).
+
+\topic{Allowed reductions}
+After a pair of moves, use Lemmas~\ref{fixed} and~\ref{supports} and
+retain the component containing the last full column, checking that
+everything detached is \(\Pos\). Shorten the left end using the substitutions
+in Appendix~\ref{tables}. The vertex \(x\) is the top vertex in the final
+column of the matched prefix. Before and after substitution no other
+vertex of that column may have an effective edge to the suffix. A
+black--black contact has no effect. The suffix stays fixed and the new
+prefix is aligned at the cut. Erase empty leading columns. For instance,
+\[
+ \code{W---/WWB-/WB--}\ \longrightarrow\ \code{W---}
+\]
+uses the white record \((\{\One\},\varnothing,\varnothing)\) on each side
+of the arrow. Here a black vertex in row two of the last matched column
+would touch the suffix if the next column had white in row two.
+In that case the rule is forbidden. With a hole or black vertex opposite
+it, any effective contact with the suffix must go through \(x\).
+
+Each listed substitution decreases the lexicographic pair (number of live
+vertices, width). In particular \(\code{B---/W---}\to\code{WB--}\)
+preserves size and shortens the strip.
+
+\newpage
+\begin{lemma}[Extension of a checked reply]\label{padding}
+Start with \(u_i\F^3\), even when \(3\) is outside the residue class of
+family \(i\). Suppose a legal move and reply, followed by the allowed
+reductions, produce \(u_j\F^{3-d}\) up to reflection, where \(0\leq d\leq2\).
+The same steps on \(u_i\F^h\) produce \(u_j\F^{h-d}\) for every \(h\geq3\).
+\end{lemma}
+\begin{proof}
+The first move lies in the prefix. It can expose vertices only as far as
+the first full column. The reply can therefore expose vertices only as
+far as the second. The third column stays entirely white. Appending
+further columns changes no legal choice in this pair and no black
+support after the reply.
+
+Follow the reductions in order. The third column is vertically connected
+and has no isolated white vertex. Appending columns creates no new path
+between previously distinct components, since the added part attaches
+only to this connected column. It stays in the retained component. The
+test for white isolation, the supports and all discarded components on
+the old board are unchanged. Every substitution ends at a partially
+occupied or incomplete column strictly before the last full column of
+the three-column test. Its contact test inspects at most the next column.
+The last full column therefore survives, and the same argument applies
+after the substitution. Trimming on the left and reflecting rows also
+commute with appending full columns. This proves the claim.
+\end{proof}
+
+\begin{proposition}[Finite checks]\label{finite}
+The 32 positions in~\eqref{family} with \(h<3\) are \(\Pos\). For each
+of the \(1{,}944\) pairs \((i,S)\) with \(\varnothing\ne S\subseteq B(u_i)\)
+there is a legal reply on \(u_i\F^3\) meeting Lemma~\ref{padding}, with
+\(r_j\equiv r_i-d\pmod5\).
+\end{proposition}
+The exhaustive calculation in Section~\ref{algorithm} establishes this
+proposition. The three-column test checks a transition only. It makes no
+assertion about who wins the test position when \(3\not\equiv r_i\pmod5\).
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+We prove simultaneously that every position in~\eqref{family} is \(\Pos\)
+by strong induction on \(\verts\). Proposition~\ref{finite} covers \(h<3\).
+For \(h\geq3\), take any move and use the certified reply. By
+Lemma~\ref{padding} the resulting position has the outcome of
+\(X_j(h-d)\). Its tail length is positive and has the required residue.
+The two moves remove at least two vertices, and reductions never increase
+their number. Thus the inductive hypothesis applies even for \(d=0\).
+Every move has a reply to \(\Pos\), as required.
+
+For the first five lengths starting at four, removing the opening stone,
+marking its neighbors and reflecting top to bottom gives the following
+positions.
+\begin{center}
+\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\(n\)&4&5&6&7&8\\
+\midrule
+Opening \(f(n)\)&\((1,1)\)&\((1,2)\)&\((1,3)\)&\((2,4)\)&\((1,2)\)\\
+Reflected position&\(X_{14}(2)\)&\(X_{24}(2)\)&\(X_{34}(2)\)&\(X_{45}(2)\)&\(X_{25}(5)\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+Adding five columns appends five white columns in each case. This covers
+\(n\geq4\). Direct evaluation by~\eqref{minimax} covers \(n=1,2,3\)
+as recorded in Section~\ref{sharpsec}.
+\end{proof}
+
+\newpage
+\section{Reproducing the finite calculation}\label{algorithm}
+A verifier needs only the two printed tables and the move rule. For a
+set \(B\), write \(M(B)\) for all its nonempty subsets. The following
+exhaustive procedure also specifies how to dispense with the supplied
+reply file. A failed test in a branch rejects that branch alone.
+
+\begin{center}
+\begin{minipage}{.966\linewidth}
+\small
+\hrule\medskip
+\textbf{Procedure 1.\quad Verify the families.}
+\begin{enumerate}
+\setlength\itemsep{3pt}
+\item Check each printed substitution using Sections~\ref{records}--\ref{glue}.
+For a deletion require \(\Zero\). For the other rules require equal
+non-\(\bot\) records. Memoize~\eqref{minimax} for all ordinary finite tests.
+\item For each \(i\) with \(r_i\leq2\), require
+\(\out(X_i(r_i))=1\) by~\eqref{minimax}. Use no family assumption.
+\item For each \(i\), put \(U=u_i\F^3\). For each \(S\in M(B(U))\),
+form \(V=U[S]\). Require a witness by the following search.
+\begin{enumerate}
+\setlength\itemsep{2pt}
+\item For \(T\in M(B(V))\) start with \(V[T]\). No reduction precedes \(T\).
+\item Reject an isolated black vertex. Apply Lemma~\ref{fixed}, then
+Lemma~\ref{supports}, keeping the first singleton in column order, top
+to bottom. Find components after ignoring black--black edges. Require
+the union outside the rightmost component to be \(\Pos\) by~\eqref{minimax}.
+Keep the rightmost component and trim empty leading columns.
+\item Accept a match to \(u_j\F^{3-d}\) in either vertical orientation
+with \(d\in\{0,1,2\}\), \(r_j\equiv r_i-d\pmod5\) and fewer vertices
+than \(U\). Otherwise try each applicable prefix substitution and return
+to (b). Check the contact condition on both sides of every substitution.
+\end{enumerate}
+\item Require one successful branch for every \((i,S)\), and check the five
+opening identities and the small boards separately.
+\end{enumerate}
+\hrule
+\end{minipage}
+\end{center}
+The saved certificate supplies \(T,j,d\) directly. The verifier still
+checks move legality, exact coverage, every reduction and the final
+match. The number of obligations is \(\sum_i(2^{|B(u_i)|}-1)\).
+\begin{center}
+\small
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Black vertices in \(u_i\)&2&3&4&5&6&7&8\\
+Number of families&4&12&20&5&10&4&1\\
+Required replies&12&84&300&155&630&508&255\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For the supplied witnesses the counts for \(d=0,1,2\) are \(407,955,582\),
+respectively. A fresh search with the printed tables alone gives
+\(404,941,599\). Both computations cover the same \(1{,}944\) obligations.
+The difference arises because a move can admit several replies. In both
+cases some transitions use no full column, so the proof needs a decreasing
+quantity other than the tail length.
+
+\topic{An explicit row}
+In family 14 the three possible moves are the nonempty subsets of
+\(\{(4,2),(3,1)\}\). For any such \(S\) take
+\(T=\{(4,2),(3,1),(3,2)\}\setminus S\). This leaves family 22 with
+\(d=1\), the reflected instance of Figure~1.
+
+\newpage
+\section{How far must the opening vary?}\label{sharpsec}
+Let \(A_n\) be the set of columns containing a winning first square.
+For each square \(v\) on the \(4\times n\) grid, remove \(v\), color its
+grid neighbors black and color the other remaining vertices white.
+Count \(v\) precisely when~\eqref{minimax} on this position returns one.
+The following finite results use no reductions beyond the isolated
+black vertex test in Lemma~\ref{sum}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}rrrl@{}}
+\toprule
+\(n\)&Squares tested&Winning squares&\(A_n\)\\
+\midrule
+1&4 &0&\(\varnothing\)\\
+2&8 &0&\(\varnothing\)\\
+3&12&2&\(\{2\}\)\\
+4&16&16&\(\{1,2,3,4\}\)\\
+5&20&6&\(\{2,3,4\}\)\\
+6&24&8&\(\{3,4\}\)\\
+7&28&4&\(\{4\}\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For \(n=3\) the two winning squares are \((1,2)\) and \((4,2)\).
+For \(n=7\) every winning square lies in the central column. Thus even
+the distance to the nearer end is sometimes three horizontal steps.
+
+\begin{proof}[Proof of Corollary~\ref{sharp}]
+The rule \(f\) gives both upper bounds. Since \(A_7=\{4\}\), no
+choice confined to columns one through three works for every \(n\).
+For a periodic choice of period \(p\), lengths differing by a multiple
+of \(p\) must have a common winning column. Now \(A_3\cap A_7\) is empty,
+ruling out \(p=1,2,4\). Also \(A_3\cap A_6\) is empty, ruling out \(p=3\).
+The same obstructions apply even if only the column must repeat.
+\end{proof}
+
+\topic{Interpretation}
+A player needs only the residue of \(n\) to pick a winning opening once
+\(n\geq3\). The lower bound depends on requiring this rule from the first
+winning length. It leaves open the least \emph{eventual} period of a
+choice of opening and the structure of the entire set of winning squares.
+
+There is a useful distinction between an outcome certificate and an
+efficient strategy. For a represented position with \(h\geq3\) the
+witness file gives a reply before reduction. Replacing a fragment can
+change the coordinates of future moves. On any winning position a move
+to \(\Pos\) on the original board can always be recovered
+by trying legal moves with~\eqref{minimax}, possibly at considerable cost.
+We give no running-time guarantee for that task.
+
+\topic{Larger rectangles}
+Any exception to the assertion that every rectangle with both sides at
+least three is a first-player win would now have to have both sides at
+least five. The present argument supplies no verdict on \(8\times8\).
+One concrete question is whether a finite set of families can be closed
+under replies at height five using only single-vertex substitutions.
+
+\newpage
+\appendix
+\linespread{1.035}\selectfont
+\section{Data for the exhaustive proof}\label{tables}
+\noindent\textbf{A.1\quad Families.}
+The entry \code{u+r} denotes \(u\F^{r+5t}\), \(t\geq0\). A dash denotes
+an absent vertex. Family numbers agree with the line numbers of
+\repo{families.txt}.
+\begin{center}
+\fontsize{9.4}{11.45}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrl@{}}
+\toprule
+\textsf{ID}&\textsf{Prefix and residue}&\textsf{ID}&\textsf{Prefix and residue}\\
+\midrule
+\textsf{1}&\code{BBBB+4} & \textsf{29}&\code{W---/WWB-/WWB-/WWWB+2}\\
+\textsf{2}&\code{WBBB+4} & \textsf{30}&\code{WB--/WWB-/WWB-/WWWB+4}\\
+\textsf{3}&\code{-BB-/BWWB+1} & \textsf{31}&\code{WWB-/WWB-/WB--/WWBB+1}\\
+\textsf{4}&\code{B---/WBBW+5} & \textsf{32}&\code{WWB-/WWB-/WB--/WWBB+4}\\
+\textsf{5}&\code{B--B/WBBW+5} & \textsf{33}&\code{WWB-/WWB-/WWB-/WWWB+2}\\
+\textsf{6}&\code{B-B-/WBWB+5} & \textsf{34}&\code{WWWW/WWWB/WWB-/WWWB+2}\\
+\textsf{7}&\code{BB-B/WWBW+1} & \textsf{35}&\code{B---/W---/WWB-/WWB-/WWWB+4}\\
+\textsf{8}&\code{BBB-/WWWB+2} & \textsf{36}&\code{W---/WB--/WWB-/WWB-/WWWB+4}\\
+\textsf{9}&\code{W---/WWBB+4} & \textsf{37}&\code{W---/WWB-/WB--/WWB-/WWWB+5}\\
+\textsf{10}&\code{WB--/WWBB+1} & \textsf{38}&\code{WB--/WWB-/WWB-/WB--/WWBB+1}\\
+\textsf{11}&\code{WB--/WWBB+4} & \textsf{39}&\code{WB--/WWB-/WWB-/WWB-/WWWB+2}\\
+\textsf{12}&\code{WB-B/WWBW+2} & \textsf{40}&\code{WWB-/WWB-/WB--/B--B/WBBW+5}\\
+\textsf{13}&\code{WBB-/WWWB+2} & \textsf{41}&\code{WWB-/WWB-/WB--/WB--/WWBB+1}\\
+\textsf{14}&\code{WWB-/WWWB+2} & \textsf{42}&\code{WWB-/WWB-/WB--/WB-B/WWBW+2}\\
+\textsf{15}&\code{-B--/BWB-/WWWB+4} & \textsf{43}&\code{WWWW/WWBB/WB--/WB--/WWBB+1}\\
+\textsf{16}&\code{B---/WB--/WWBB+4} & \textsf{44}&\code{WWWW/WWBB/WB--/WB-B/WWBW+2}\\
+\textsf{17}&\code{B---/WB-B/WWBW+2} & \textsf{45}&\code{WWWW/WWWW/WWBW/WB-B/WWBW+2}\\
+\textsf{18}&\code{BB--/WWB-/WWWB+5} & \textsf{46}&\code{B---/W---/WWB-/WWB-/WB--/WWBB+1}\\
+\textsf{19}&\code{W---/WB--/WWBB+1} & \textsf{47}&\code{B---/W---/WWB-/WWB-/WWB-/WWWB+2}\\
+\textsf{20}&\code{W---/WWB-/WWWB+2} & \textsf{48}&\code{W---/WWB-/WB--/WWB-/WB--/WWBB+4}\\
+\textsf{21}&\code{W---/WWB-/WWWB+5} & \textsf{49}&\code{W---/WWB-/WB--/WWB-/WWB-/WWWB+2}\\
+\textsf{22}&\code{WB--/WB--/WWBB+1} & \textsf{50}&\code{WB--/WWB-/WB--/WWB-/WWB-/WWWB+4}\\
+\textsf{23}&\code{WB--/WWB-/WWWB+2} & \textsf{51}&\code{WWB-/WWB-/WB--/WWB-/WWB-/WWWB+2}\\
+\textsf{24}&\code{WWWB/WWB-/WWWB+2} & \textsf{52}&\code{B---/W---/WWB-/WB--/WWB-/WWB-/WWWB+4}\\
+\textsf{25}&\code{WWWB/WWB-/WWWB+5} & \textsf{53}&\code{WB--/WWB-/WB--/WWB-/WWB-/WB--/WWBB+1}\\
+\textsf{26}&\code{-B--/BW--/WWB-/WWWB+2} & \textsf{54}&\code{WWB-/WWB-/WB--/WB--/WWB-/WWB-/WWWB+4}\\
+\textsf{27}&\code{B---/WB--/WWB-/WWWB+2} & \textsf{55}&\code{WWWW/WWBB/WB--/WB--/WWB-/WWB-/WWWB+4}\\
+\textsf{28}&\code{W---/WWB-/WB--/WWBB+4} & \textsf{56}&\code{W---/WWB-/WB--/WWB-/WB--/WWB-/WWB-/WWWB+2}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent\textbf{A.2\quad A sufficient set of substitutions.}
+IDs refer to \repo{supplement/interfaces.txt}. The cut vertex is at the
+top of the last matched column. Here \(\varnothing\) deletes the entire
+prefix, including that vertex. The right suffix must be nonempty.
+\begin{center}
+\fontsize{9.4}{11.45}\selectfont
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}rlll@{}}
+\toprule
+\textsf{ID}&\textsf{Matched prefix}&&\textsf{Replacement}\\
+\midrule
+\textsf{1} &\code{B---/W---} &\(\longrightarrow\)&\code{WB--}\\
+\textsf{2} &\code{B---/W---/WWB-/WWB-/WB--} &\(\longrightarrow\)&\code{WWB-/WWB-/WB--}\\
+\textsf{4} &\code{W---/WWB-/WB--} &\(\longrightarrow\)&\code{W---}\\
+\textsf{6} &\code{W---/WWB-/WB--/WWB-/WB--} &\(\longrightarrow\)&\code{W---}\\
+\textsf{8} &\code{W---/WWB-/WB--/WWB-/WB--/WWB-/WB--} &\(\longrightarrow\)&\code{W---}\\
+\textsf{9} &\code{WB--/WWB-/WB--/WWB-/WWB-/WB--} &\(\longrightarrow\)&\code{WWB-/WWB-/WB--}\\
+\textsf{11} &\code{WB--/WWB-/WWB-/WB--} &\(\longrightarrow\)&\code{WWB-/WWB-/WB--}\\
+\textsf{13} &\code{WWB-/WWB-/WB--/B---} &\(\longrightarrow\)&\(\varnothing\)\\
+\textsf{14} &\code{WWB-/WWB-/WB--/WWB-/WB--} &\(\longrightarrow\)&\code{WWB-/WWB-/WB--}\\
+\textsf{15} &\code{WWWW/WWBB/WB--/B---} &\(\longrightarrow\)&\code{B---}\\
+\textsf{16} &\code{WWWW/WWBB/WB--/WB--} &\(\longrightarrow\)&\code{WB--}\\
+\textsf{18} &\code{WWWW/WWWW/WWBW/WB-B} &\(\longrightarrow\)&\code{W---}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\newpage
+\section{Verification and sources}\label{audit}
+\topic{Reproducibility}
+Run these commands at the archive root with Python 3.10 or later.
+Only the standard library is required.
+\begin{quote}\small\ttfamily
+python -I -B paper/check.py --article\\
+python -I -B paper/check.py\\
+python -I -B verify.py --replay replies.tsv --padding
+\end{quote}
+The first command implements Procedure 1 using only the tables in
+\repo{paper/linkstones.tex}. It tries replies in decreasing order of their
+bit masks, with the top left cell in bit zero and four bits per column.
+The second checks the supplied witnesses twice. Trying the longest
+prefixes first uses all 18 supplied rules in 240 applications. Restricting the replay to
+the 12 printed rules gives 246 applications. Both modes compute finite
+outcomes without splitting components. The third command runs a separate
+implementation using sets of grid indices. Omitting
+\repo{--replay replies.tsv} makes it search for replies.
+
+Two additional C++ checks compare small instances. The first evaluates
+all 56 shortest representatives and all 220 openings through length ten.
+The second tests each of the 18 substitutions against every simple graph
+on \(x\) and four outside vertices, with every coloring of the four.
+This gives \(18\cdot2^{10}\cdot2^4=294{,}912\) outcome comparisons,
+all agreeing. The general contact claim rests on Theorem~\ref{record}.
+
+\topic{Provenance}
+OpenAI Codex was used for proof discovery, implementation, literature
+search and preparation of this manuscript. A separate AI review examined
+the reasoning and the certificate coverage. The implementations share
+the mathematical reduction rules. Human peer review and formal proof
+verification remain outstanding.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{LS}
+H. Oginuma and M. Shinoda.
+\href{https://arxiv.org/abs/2612.31793}{A new combinatorial game, LinkStones: Definition and properties}.
+arXiv:2612.31793v1, 19 December 2026. See Sections 2--4 and 6.
+\bibitem{talk}
+M. Shinoda.
+\href{https://www.nara-wu.ac.jp/math/personal/shinoda/20241009.pdf}{LinkStones on general graphs}.
+Hiroshima University Algebra Seminar, 9 October 2024, slides in Japanese.
+\bibitem{thesis}
+H. Oginuma. Conditions for determining the outcomes of combinatorial games
+using stones. Master's thesis, Nara Women's University, January 2025.
+In Japanese. Bibliographic information from \cite[ref.~3]{LS}.
+\bibitem{GPW}
+H. Oginuma and M. Shinoda.
+\href{https://ipsj.ixsq.nii.ac.jp/records/2005502}{A new combinatorial game, LinkStones: Definition and properties}.
+\emph{Proc. 30th Game Programming Workshop}, IPSJ, 2025, 38--45.
+Japanese original. English title from \cite[ref.~4]{LS}.
+\bibitem{GS}
+A. Guignard and \'E. Sopena.
+\href{https://doi.org/10.1016/j.tcs.2008.12.053}{Compound Node--Kayles on paths}.
+\emph{Theoret. Comput. Sci.} \textbf{410} (2009), 2033--2044.
+\bibitem{stars}
+L. Beaudou, P. Coupechoux, A. Dailly, S. Gravier, J. Moncel, A. Parreau
+and \'E. Sopena. \href{https://doi.org/10.1016/j.tcs.2018.06.018}{Octal games
+on graphs: The game 0.33 on subdivided stars and bistars}.
+\emph{Theoret. Comput. Sci.} \textbf{746} (2018), 19--35.
+\bibitem{DMP}
+A. Dailly, J. Moncel and A. Parreau.
+\href{https://arxiv.org/abs/1807.10468}{Connected subtraction games on subdivided stars}.
+\emph{Integers} \textbf{19} (2019), G3.
+\end{thebibliography}
+\endgroup
+\end{document}

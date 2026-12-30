@@ -26,6 +26,21 @@ On every square board, every cell of either main diagonal is a winning opening. 
 
 The results also cover several infinite families of rectangles. Whether the first player wins on **every** ordinary rectangle with both sides at least three remains open in these papers.
 
+## Formal proofs in Lean
+
+[Proof guide and scope](formal/README.md) · [Main statements](formal/LinkStones.lean) · [Axiom audit](formal/Audit.lean)
+
+With Lean 4.33.0 installed, run these commands from the repository root. The package uses Lean and its standard library. The build needs no external data files.
+
+~~~sh
+cd formal
+lake build
+lake env lean Audit.lean
+lake env leanchecker -v LinkStones
+~~~
+
+Lean proves the four-row classification, the opening rule and both sharp bounds. It also proves the classification for smaller sides up to four, both square diagonals, the five rectangle families, the tree result and the five-row opening table. The full 8 × 8 diagram and the uniqueness of the winning corner replies remain computational results. Lean proves the diagonal wins and a necessary condition for the corner replies.
+
 ## What is checked
 
 From the repository root, use Python 3.10 or later. All six commands use the standard library and run offline.
@@ -79,4 +94,4 @@ pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error general/note.t
 
 [Oginuma and Shinoda](https://arxiv.org/abs/2612.31793) introduced the setting and determined outcomes for one to three rows. Section 6 of their paper asks about larger rectangles and the standard square board.
 
-A human proposed the research exercise. AI tools developed the arguments, wrote the programs, carried out computations and prepared both manuscripts. These preprints have not undergone human mathematical review, peer review or formal proof-assistant verification. No priority claim is made. Please cite the specific paper whose result you use.
+A human proposed the research exercise. AI tools developed the arguments, wrote the programs, carried out computations and prepared both manuscripts. Lean checks the results listed in the proof guide. Human mathematical review and peer review remain pending. No priority claim is made. Please cite the specific paper whose result you use.

@@ -1,0 +1,6 @@
+name = "linkstones"
+version = "0.1.0"
+defaultTargets = ["LinkStones"]
+
+[[lean_lib]]
+name = "LinkStones"

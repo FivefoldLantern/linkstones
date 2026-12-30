@@ -2,13 +2,13 @@
 
 Two anonymous, AI-generated preprints on winning openings for LinkStones, an impartial combinatorial game on ordinary grid graphs. The results use finite certificates, induction and geometric arguments. No board wraps around at the edges.
 
-[Browse both preprints](index.html) · [BibTeX for both papers](citation.bib) · [Citation metadata](CITATION.cff)
+[Fivefold Lantern](https://fivefoldlantern.github.io/) · [Offline index](index.html) · [BibTeX for both papers](citation.bib) · [Citation metadata](CITATION.cff)
 
 ## Papers
 
 ### Winning openings for LinkStones on four-row rectangles
 
-[PDF, 11 pages](paper/linkstones.pdf) · [Abstract and opening table](paper/index.html) · [LaTeX](paper/linkstones.tex) · [BibTeX](paper/citation.bib)
+[PDF, 11 pages](paper/linkstones.pdf) · [Abstract and opening table](https://fivefoldlantern.github.io/papers/linkstones-four-rows/) · [LaTeX](paper/linkstones.tex) · [BibTeX](paper/citation.bib)
 
 On a 4 × n board the second player wins precisely for n = 1 and 2. For n ≥ 3 the first player has a winning opening in the first four columns. The least possible column bound is four. Five is the least period for a coordinate rule valid from n = 3.
 
@@ -20,7 +20,7 @@ Coordinates start at one in the top left corner. Sections 3–7 explain the redu
 
 ### Winning openings in LinkStones on squares and five-row rectangles
 
-[PDF, 7 pages](general/note.pdf) · [Abstract and 8 × 8 diagram](general/index.html) · [LaTeX](general/note.tex) · [BibTeX](general/citation.bib)
+[PDF, 7 pages](general/note.pdf) · [Abstract and 8 × 8 diagram](https://fivefoldlantern.github.io/papers/linkstones-squares-and-five-rows/) · [LaTeX](general/note.tex) · [BibTeX](general/citation.bib)
 
 On every square board, every cell of either main diagonal is a winning opening. On 8 × 8 the two diagonals account for 16 of the 32 winning openings. A separate enumeration gives the full diagram. The first player also wins on 5 × n for every positive n. The [seven-column lemma](five/README.md) describes the finite end region in the five-row proof.
 

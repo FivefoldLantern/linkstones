@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "Cite the relevant preprint listed under references. Use this record for the verification programs."
 title: "LinkStones on rectangular grids: certificates and verification programs"
 type: software
+repository-code: "https://github.com/FivefoldLantern/linkstones"
+url: "https://fivefoldlantern.github.io/#papers"
 authors:
   - name: Anonymous
 keywords:
@@ -17,10 +19,12 @@ references:
     authors:
       - name: Anonymous
     year: 2026
+    url: "https://fivefoldlantern.github.io/papers/linkstones-four-rows/"
     notes: "AI-generated preprint, 11 pages. Human review pending."
   - type: unpublished
     title: "Winning openings in LinkStones on squares and five-row rectangles"
     authors:
       - name: Anonymous
     year: 2026
+    url: "https://fivefoldlantern.github.io/papers/linkstones-squares-and-five-rows/"
     notes: "AI-generated preprint, 7 pages. Human review pending."

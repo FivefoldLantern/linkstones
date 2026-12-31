@@ -39,7 +39,7 @@ lake env lean Audit.lean
 lake env leanchecker -v LinkStones
 ~~~
 
-Lean proves the four-row classification, the opening rule and both sharp bounds. It also proves the classification for smaller sides up to four, both square diagonals, the five rectangle families, the tree result and the five-row opening table. The full 8 × 8 diagram and the uniqueness of the winning corner replies remain computational results. Lean proves the diagonal wins and a necessary condition for the corner replies.
+Lean proves the four-row classification, the opening rule and both sharp bounds. It also proves the classification for smaller sides up to four, both square diagonals, the five rectangle families, the tree result and the five-row opening table. The supplementary Lean checks reproduce the full 8 × 8 diagram and all three corner responses. They also cover the tables, figures, examples, port records and appendix data. The [proof guide](formal/README.md#supplementary-checks) explains how to run this longer check and where the mathematical interpretation enters.
 
 ## What is checked
 
